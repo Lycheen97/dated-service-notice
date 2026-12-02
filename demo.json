@@ -1,0 +1,35 @@
+{
+    "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+    "landingPage": "/",
+    "preferredVersions": { "php": "8.3", "wp": "latest" },
+    "steps": [
+        {
+            "step": "mkdir",
+            "path": "/wordpress/wp-content/plugins/dated-service-notice"
+        },
+        {
+            "step": "writeFile",
+            "path": "/wordpress/wp-content/plugins/dated-service-notice/dated-service-notice.php",
+            "data": {
+                "resource": "url",
+                "url": "https://raw.githubusercontent.com/Lycheen97/dated-service-notice/main/dated-service-notice.php"
+            }
+        },
+        {
+            "step": "writeFile",
+            "path": "/wordpress/wp-content/plugins/dated-service-notice/expiry.js",
+            "data": {
+                "resource": "url",
+                "url": "https://raw.githubusercontent.com/Lycheen97/dated-service-notice/main/expiry.js"
+            }
+        },
+        {
+            "step": "activatePlugin",
+            "pluginPath": "dated-service-notice/dated-service-notice.php"
+        },
+        {
+            "step": "runPHP",
+            "code": "<?php require '/wordpress/wp-load.php'; update_option('blogname', 'Town Library'); update_option('timezone_string', 'America/New_York'); $end = current_datetime()->modify('+3 days')->format('Y-m-d'); $id = wp_insert_post(array('post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Hours and access', 'post_content' => '<!-- wp:paragraph --><p>The library is open Monday through Friday, 9 a.m. to 5 p.m.</p><!-- /wp:paragraph --><!-- wp:shortcode -->[dated_service_notice through=\"' . $end . '\"]Please use the garden entrance while we repair the front steps.[/dated_service_notice]<!-- /wp:shortcode -->'), true); if (is_wp_error($id)) { throw new RuntimeException($id->get_error_message()); } update_option('show_on_front', 'page'); update_option('page_on_front', $id);"
+        }
+    ]
+}
